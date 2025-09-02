@@ -259,4 +259,236 @@
             <div class="grid cols-2">
               <div class="card">
                 <h3>Journal</h3>
-                <textarea id="journal" rows="8" style="width:100%; padding:12px; border-radius:12px; background:rgba(15,23,42,.6); border:1px solid rgba(148,163,184,.25); color:var(--text)" placeholder="What did I learn What was hard What would I change"></textarea
+                <textarea id="journal" rows="8" style="width:100%; padding:12px; border-radius:12px; background:rgba(15,23,42,.6); border:1px solid rgba(148,163,184,.25); color:var(--text)" placeholder="What did I learn What was hard What would I change"></textarea>
+                <div style="margin-top:10px; display:flex; gap:10px">
+                  <button class="btn" onclick="saveJournal()">Save reflection</button>
+                  <button class="btn ghost" onclick="awardBadge('Reflection star')">Claim badge</button>
+                </div>
+              </div>
+              <div class="card">
+                <h3>My badges</h3>
+                <div id="studentBadges" class="list"><div class="muted">No badges yet</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TEACHER DASH -->
+    <section id="screen-teacher" class="screen">
+      <div class="mainpanel" style="padding:22px">
+        <div style="display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; align-items:center; margin-bottom:10px">
+          <div>
+            <h2 style="margin:0">Teacher home</h2>
+            <div class="muted">Classes • Certification • Toolbox</div>
+          </div>
+          <div class="inline-badge" id="certStatus">Certification in progress</div>
+        </div>
+
+        <div class="grid cols-3" style="margin-top:12px">
+          <div class="card">
+            <h3>Classes</h3>
+            <div class="list" id="classesList">
+              <div class="row"><div>9A Entrepreneurship</div><button class="btn ghost" onclick="openClass('9A')">Open</button></div>
+              <div class="row"><div>9B Entrepreneurship</div><button class="btn ghost" onclick="openClass('9B')">Open</button></div>
+            </div>
+            <div style="margin-top:10px; display:flex; gap:8px">
+              <button class="btn" onclick="createClass()">Create class</button>
+              <button class="btn secondary" onclick="makeJoinCode()">New join code</button>
+              <span class="chip">Code <strong id="joinCode">— — —</strong></span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Certification tracker</h3>
+            <div class="list">
+              <div class="row"><div><strong>Level 1</strong> Certified Coach</div><button class="btn" onclick="progressCert(1)">Complete quiz</button></div>
+              <div class="row"><div><strong>Level 2</strong> Certified Facilitator</div><button class="btn secondary" onclick="progressCert(2)">Submit evidence</button></div>
+              <div class="row"><div><strong>Level 3</strong> Lead Mentor</div><button class="btn ghost" onclick="progressCert(3)">Upload case write up</button></div>
+            </div>
+            <div class="progressbar" style="margin-top:10px"><div id="certProgress" style="width:0%"></div></div>
+            <div style="margin-top:10px; display:flex; gap:8px">
+              <button id="showBadgeBtn" class="btn" onclick="openBadge()" disabled>Show badge</button>
+              <span class="muted">Open Badge appears after Level 3</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Toolbox</h3>
+            <div class="list">
+              <div class="row"><div>Lean Canvas template</div><button class="btn ghost" onclick="toast('Template opened')">Open</button></div>
+              <div class="row"><div>Value Proposition Canvas</div><button class="btn ghost" onclick="toast('Template opened')">Open</button></div>
+              <div class="row"><div>Team charter</div><button class="btn ghost" onclick="toast('Template opened')">Open</button></div>
+              <div class="row"><div>Pitch deck outline</div><button class="btn ghost" onclick="toast('Template opened')">Open</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Badge Modal -->
+  <dialog id="badgeModal" class="modal">
+    <form method="dialog" style="margin:0">
+      <div style="padding:18px 18px 0; display:flex; justify-content:space-between; align-items:center">
+        <h3 style="margin:0">NurtureVic certification</h3>
+        <button class="btn ghost">Close</button>
+      </div>
+      <div style="padding:18px">
+        <div class="badge-card">
+          <div class="logo" style="width:100px; height:100px; border-radius:20px">
+            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="12" cy="12" r="10" fill="white"/>
+              <path d="M7 13l3 3 7-7" stroke="#0ea5e9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="big">Lead Mentor</div>
+            <div class="muted">Issued to <span id="teacherName">Certified Teacher</span> on <span id="issueDate"></span></div>
+            <div style="margin-top:8px" class="muted">Standard: <strong>Open Badge</strong> • Issuer: <strong>NurtureVic</strong> • Verify: <a href="#" onclick="toast('Verification link coming soon')">link</a></div>
+          </div>
+        </div>
+      </div>
+      <div style="padding:0 18px 18px; display:flex; justify-content:space-between; align-items:center">
+        <div class="muted">Add to portfolio or your staff profile</div>
+        <button class="btn" onclick="toast('Saved to wallet')">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Toast -->
+  <dialog id="toast" class="modal" style="width:auto">
+    <form method="dialog" style="margin:0; padding:8px 14px"> <span id="toastMsg">Done</span> </form>
+  </dialog>
+
+  <script>
+    // Simple state for the demo
+    const state = {
+      role: null,
+      xp: 0,
+      streak: 1,
+      prepDone: [false,false,false,false,false],
+      bootDone: [false,false,false,false,false],
+      journalSaved: false,
+      teacher: { level: 0, name: 'Certified Teacher' }
+    };
+
+    // Helper selectors
+    const $ = (q) => document.querySelector(q);
+    const $$ = (q) => Array.from(document.querySelectorAll(q));
+
+    // Navigation
+    function showScreen(id){
+      $$('.screen').forEach(s => s.classList.remove('active'));
+      $('#'+id).classList.add('active');
+      if(id === 'screen-student') { updateStudentUI(); }
+      if(id === 'screen-teacher') { updateTeacherUI(); }
+    }
+
+    function chooseRole(role){
+      state.role = role;
+      $('#rolePill').textContent = role === 'student' ? 'Student stream' : 'Teacher stream';
+      if(role === 'student') showScreen('screen-student'); else showScreen('screen-teacher');
+    }
+
+    // Student UI
+    function openTab(stream, tab){
+      if(stream !== 'student') return;
+      const tabs = $('#studentTabs');
+      tabs.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+      const panels = $('#studentTabContent').querySelectorAll('[data-panel]');
+      panels.forEach(p => p.classList.toggle('hidden', p.dataset.panel !== tab));
+    }
+
+    function startLesson(section, idx){
+      // fake steps then award xp
+      awardXP(10);
+      state.prepDone[idx] = true;
+      toast('Lesson complete. XP awarded');
+      updateStudentUI();
+    }
+
+    function markBoot(day){
+      state.bootDone[day-1] = true;
+      awardXP(15);
+      updateStudentUI();
+      toast('Marked done');
+    }
+
+    function saveJournal(){
+      const val = $('#journal').value.trim();
+      state.journalSaved = !!val;
+      if(state.journalSaved){ awardXP(20); toast('Reflection saved'); }
+      updateStudentUI();
+    }
+
+    function awardBadge(name){
+      const list = $('#studentBadges');
+      const item = document.createElement('div');
+      item.className = 'row';
+      item.innerHTML = `<div>${name}</div><span class="chip">New</span>`;
+      if(list.firstElementChild && list.firstElementChild.classList.contains('muted')) list.innerHTML = '';
+      list.appendChild(item);
+      awardXP(10);
+    }
+
+    function updateStudentUI(){
+      // Progress counts
+      const prep = state.prepDone.filter(Boolean).length;
+      const boot = state.bootDone.filter(Boolean).length;
+      const refl = state.journalSaved ? 1 : 0;
+      $('#prepProgress').style.width = (prep/5*100)+'%';
+      $('#bootProgress').style.width = (boot/5*100)+'%';
+      $('#reflProgress').style.width = (refl*100)+'%';
+    }
+
+    // Teacher UI
+    function updateTeacherUI(){
+      const pct = Math.min(state.teacher.level / 3 * 100, 100);
+      $('#certProgress').style.width = pct+'%';
+      $('#certStatus').textContent = state.teacher.level >= 3 ? 'Certified Lead Mentor' : 'Certification in progress';
+      $('#showBadgeBtn').disabled = state.teacher.level < 3;
+    }
+
+    function progressCert(level){
+      if(state.teacher.level < level) state.teacher.level = level;
+      awardXP(25);
+      updateTeacherUI();
+      toast('Progress recorded');
+    }
+
+    function openBadge(){
+      const d = new Date();
+      $('#issueDate').textContent = d.toLocaleDateString();
+      $('#badgeModal').showModal();
+    }
+
+    function openClass(name){ toast('Opened class '+name); }
+    function createClass(){ toast('Class created'); }
+    function makeJoinCode(){ $('#joinCode').textContent = Math.random().toString(36).slice(2,8).toUpperCase(); toast('New join code ready'); }
+
+    // Common helpers
+    function awardXP(amount){ state.xp += amount; $('#xp').textContent = state.xp; bump('#xp'); }
+    function bump(sel){ const el = $(sel); el.style.transform = 'scale(1.06)'; setTimeout(()=> el.style.transform = 'scale(1)', 160); }
+
+    function toast(msg){ $('#toastMsg').textContent = msg; $('#toast').show(); setTimeout(()=> $('#toast').close(), 1200); }
+
+    // Reset demo
+    $('#resetBtn').addEventListener('click', () => {
+      Object.assign(state, { role:null, xp:0, streak:1, prepDone:[false,false,false,false,false], bootDone:[false,false,false,false,false], journalSaved:false, teacher:{level:0, name:'Certified Teacher'} });
+      $('#xp').textContent = '0';
+      $('#streak').textContent = '1';
+      $('#rolePill').textContent = 'Choose role';
+      showScreen('screen-landing');
+      updateStudentUI(); updateTeacherUI();
+      $('#studentBadges').innerHTML = '<div class="muted">No badges yet</div>';
+      $('#journal').value = '';
+      $('#joinCode').textContent = '— — —';
+    });
+
+    // Start on landing
+    updateStudentUI(); updateTeacherUI();
+  </script>
+</body>
+</html>
